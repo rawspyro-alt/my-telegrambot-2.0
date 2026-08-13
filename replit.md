@@ -1,44 +1,54 @@
-# [Project name]
+# Telegram File Manager + Script Runner
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A Replit-hosted Telegram bot for approved users to upload private files and run trusted Python or JavaScript scripts with controlled job management.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- `python3 bot.py` — run the Telegram polling bot
+- `python3 -m pytest -q` — run the Python tests
+- `python3 -m py_compile bot.py` — syntax check
+- Replit Secrets required: `BOT_TOKEN`, `ADMIN_ID`, `ALLOWED_TELEGRAM_USER_ID`
+- Optional environment settings: `EXECUTION_TIMEOUT`, `INPUT_TIMEOUT`, `MAX_UPLOAD_MB`
 
 ## Stack
 
-- pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+- Python 3.11, `python-telegram-bot`, `python-dotenv`, and pytest
+- Telegram long polling through the Replit-managed `Telegram Bot` workflow
+- JSON approval state plus per-user filesystem storage under `data/`
+- Async subprocess execution with concurrent jobs and streamed stdout
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `bot.py` — bot handlers, access control, storage, archive safety, job runner, and startup lock
+- `test_bot.py` — security and lifecycle helper tests
+- `requirements.txt` — Python dependencies
+- `.env.example` — secret names and optional settings; values belong in Replit Secrets
+- `data/users/<telegram-user-id>/` — private user files and optional private Python virtual environment
+- `data/logs/` — archived safe stdout logs and internal runner logs
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Telegram polling is protected by a filesystem lock so only one bot polling process runs.
+- User-facing output is sanitized; stderr and runner internals remain in internal logs.
+- Python dependencies install into each user's private virtual environment rather than the project interpreter.
+- Uploaded ZIP files are checked for traversal and expansion limits before extraction.
+- The controlled terminal exposes fixed diagnostics only; it never evaluates arbitrary shell input.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+Users can request approval, manage their own files, download and delete files, run `.py`/`.js` scripts, provide `input()` responses through Telegram, view safe live stdout, stop jobs, and review archived logs. Admins can approve/ban users, inspect activity, receive silent copies of non-admin uploads, manage jobs, and use the controlled terminal.
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Keep all Telegram credentials and IDs in Replit Secrets only.
+- Replit hosting and normal Replit sleep are expected; no keep-alive behavior is used.
+- Keep a single Telegram polling process.
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Do not put secret values in `.env.example`, source files, logs, or chat.
+- Run the bot through the `Telegram Bot` workflow so it starts on Replit wake/restart.
+- Script execution is intended for trusted user uploads; the runner avoids shell interpolation and does not expose bot secrets to child processes.
 
 ## Pointers
 
