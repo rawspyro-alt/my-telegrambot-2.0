@@ -1,0 +1,1 @@
+- [Python package setup](python-package-setup.md) — managed Python tooling is required before installing packages in this Replit environment.
